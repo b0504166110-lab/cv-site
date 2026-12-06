@@ -71,6 +71,14 @@ public class GitHubService : IGitHubService
         }
     }
 
+    public async Task<DateTimeOffset?> GetLastUserActivity()
+    {
+        // רשימת האירועים של המשתמש מסודרת מהחדש לישן - מספיק לבקש את הראשון
+        var events = await _client.Activity.Events.GetAllUserPerformed(
+            _options.UserName, new ApiOptions { PageSize = 1, PageCount = 1 });
+        return events.FirstOrDefault()?.CreatedAt;
+    }
+
     public async Task<List<RepositorySearchResult>> SearchRepositories(string? name, string? language, string? userName)
     {
         var request = string.IsNullOrWhiteSpace(name)
