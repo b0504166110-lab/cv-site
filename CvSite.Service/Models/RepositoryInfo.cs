@@ -1,6 +1,5 @@
 namespace CvSite.Service.Models;
 
-// מידע על repository אחד מתיק העבודות
 public class RepositoryInfo
 {
     public string Name { get; set; } = "";

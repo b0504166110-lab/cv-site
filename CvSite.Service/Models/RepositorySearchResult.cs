@@ -1,6 +1,5 @@
 namespace CvSite.Service.Models;
 
-// תוצאה אחת של חיפוש כללי ב-GitHub
 public class RepositorySearchResult
 {
     public string Name { get; set; } = "";

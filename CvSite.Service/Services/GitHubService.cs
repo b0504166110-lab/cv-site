@@ -4,11 +4,10 @@ using Octokit;
 
 namespace CvSite.Service.Services;
 
-// השירות שמדבר עם GitHub דרך Octokit
 public class GitHubService : IGitHubService
 {
-    private readonly GitHubClient _client;          // מחובר לחשבון שלך עם הטוקן
-    private readonly GitHubClient _publicClient;    // בלי הזדהות - לחיפוש הכללי
+    private readonly GitHubClient _client;
+    private readonly GitHubClient _publicClient;
     private readonly GitHubOptions _options;
 
     public GitHubService(IOptions<GitHubOptions> options)
@@ -23,11 +22,9 @@ public class GitHubService : IGitHubService
 
     public async Task<List<RepositoryInfo>> GetPortfolio()
     {
-        // כל ה-repositories שבבעלותך (כולל פרטיים)
         var repos = await _client.Repository.GetAllForCurrent(
             new RepositoryRequest { Affiliation = RepositoryAffiliation.Owner });
 
-        // לכל repository אוספים את שאר המידע במקביל
         var tasks = repos.Select(BuildRepositoryInfo);
         var result = await Task.WhenAll(tasks);
         return result.ToList();
@@ -59,21 +56,18 @@ public class GitHubService : IGitHubService
     {
         try
         {
-            // מבקשים רק את הקומיט האחרון (עמוד אחד בגודל 1)
             var commits = await _client.Repository.Commit.GetAll(
                 repoId, new ApiOptions { PageSize = 1, PageCount = 1 });
             return commits.FirstOrDefault()?.Commit.Author.Date;
         }
         catch (ApiException)
         {
-            // repository ריק - אין בו קומיטים
             return null;
         }
     }
 
     public async Task<DateTimeOffset?> GetLastUserActivity()
     {
-        // רשימת האירועים של המשתמש מסודרת מהחדש לישן - מספיק לבקש את הראשון
         var events = await _client.Activity.Events.GetAllUserPerformed(
             _options.UserName, new ApiOptions { PageSize = 1, PageCount = 1 });
         return events.FirstOrDefault()?.CreatedAt;
@@ -90,7 +84,6 @@ public class GitHubService : IGitHubService
 
         if (!string.IsNullOrWhiteSpace(language))
         {
-            // Octokit מקבל שפה כ-enum, לכן ממירים מהטקסט (למשל "CSharp", "Python")
             if (Enum.TryParse<Language>(language, ignoreCase: true, out var lang))
                 request.Language = lang;
             else

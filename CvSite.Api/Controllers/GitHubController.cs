@@ -15,14 +15,12 @@ public class GitHubController : ControllerBase
         _gitHubService = gitHubService;
     }
 
-    // GET api/portfolio
     [HttpGet("portfolio")]
     public async Task<ActionResult<List<RepositoryInfo>>> GetPortfolio()
     {
         return await _gitHubService.GetPortfolio();
     }
 
-    // GET api/search?name=...&language=...&userName=...
     [HttpGet("search")]
     public async Task<ActionResult<List<RepositorySearchResult>>> Search(
         [FromQuery] string? name, [FromQuery] string? language, [FromQuery] string? userName)

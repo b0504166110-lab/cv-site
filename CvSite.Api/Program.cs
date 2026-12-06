@@ -3,12 +3,10 @@ using CvSite.Service.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// טעינת שם המשתמש והטוקן מהסעיף "GitHub" (appsettings.json + secrets.json)
 builder.Services.Configure<GitHubOptions>(builder.Configuration.GetSection("GitHub"));
 
 builder.Services.AddMemoryCache();
 
-// רישום השירות האמיתי, ואז עטיפה שלו ב-Cache בעזרת Scrutor
 builder.Services.AddScoped<IGitHubService, GitHubService>();
 builder.Services.Decorate<IGitHubService, CachedGitHubService>();
 
